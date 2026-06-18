@@ -103,12 +103,12 @@ export default function CartPage() {
               ${subtotal.toFixed(0)}
             </span>
           </div>
-          <button
-            type="button"
-            className="mt-6 w-full bg-stone-900 py-3 text-xs font-medium uppercase tracking-[0.15em] text-white transition-colors hover:bg-stone-700"
+          <Link
+            href="/checkout"
+            className="mt-6 block w-full bg-stone-900 py-3 text-center text-xs font-medium uppercase tracking-[0.15em] text-white transition-colors hover:bg-stone-700"
           >
             Checkout
-          </button>
+          </Link>
           <Link
             href="/"
             className="mt-3 block text-center text-xs uppercase tracking-[0.15em] text-stone-500 hover:text-stone-900"

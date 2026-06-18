@@ -4,7 +4,11 @@ import { useState } from "react";
 import LoginForm from "@/components/LoginForm";
 import SignUpForm from "@/components/SignUpForm";
 
-export default function AccountAuth() {
+type AccountAuthProps = {
+  next?: string;
+};
+
+export default function AccountAuth({ next = "/" }: AccountAuthProps) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
 
   return (
@@ -17,8 +21,8 @@ export default function AccountAuth() {
       </h1>
       <p className="mt-3 text-sm text-stone-500">
         {mode === "signin"
-          ? "Sign in to manage your profile and shipping details."
-          : "Create an account to save your details for faster checkout."}
+          ? "Sign in to access the Valor store."
+          : "Create an account to shop our collections."}
       </p>
 
       <div className="mt-8 flex gap-6 border-b border-stone-200">
@@ -47,7 +51,11 @@ export default function AccountAuth() {
       </div>
 
       <div className="mt-8 max-w-md">
-        {mode === "signin" ? <LoginForm /> : <SignUpForm />}
+        {mode === "signin" ? (
+          <LoginForm redirectTo={next} />
+        ) : (
+          <SignUpForm redirectTo={next} />
+        )}
       </div>
     </div>
   );

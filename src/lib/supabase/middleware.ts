@@ -1,6 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const PUBLIC_PATHS = ["/account", "/login", "/signup", "/auth/callback"];
+
+function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 export async function updateSession(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -36,23 +44,36 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const { pathname } = request.nextUrl;
+  const emailConfirmed = Boolean(user?.email_confirmed_at);
+
   if (
     user &&
-    (request.nextUrl.pathname === "/login" ||
-      request.nextUrl.pathname === "/signup")
+    emailConfirmed &&
+    (pathname === "/login" || pathname === "/signup")
   ) {
     const url = request.nextUrl.clone();
-    url.pathname = "/account";
+    url.pathname = "/";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
-  if (
-    !user &&
-    (request.nextUrl.pathname === "/login" ||
-      request.nextUrl.pathname === "/signup")
-  ) {
+  if (!user && !isPublicPath(pathname)) {
+    const url = request.nextUrl.clone();
+    const next = `${pathname}${request.nextUrl.search}`;
+    url.pathname = "/account";
+    url.search = "";
+    if (next !== "/") {
+      url.searchParams.set("next", next);
+    }
+    return NextResponse.redirect(url);
+  }
+
+  if (user && !emailConfirmed && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/account";
+    url.search = "";
+    url.searchParams.set("confirm", "pending");
     return NextResponse.redirect(url);
   }
 

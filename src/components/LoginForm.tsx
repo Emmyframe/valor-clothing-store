@@ -6,7 +6,7 @@ type AuthFormProps = {
   redirectTo?: string;
 };
 
-export default function LoginForm({ redirectTo = "/account" }: AuthFormProps) {
+export default function LoginForm({ redirectTo = "/" }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(
     async (_prev: { error?: string } | null, formData: FormData) => {
       return (await signIn(formData)) ?? null;

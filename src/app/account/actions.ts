@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 import type { ProfileInput } from "@/types/profile";
 
 export async function signUp(formData: FormData) {
@@ -20,12 +21,15 @@ export async function signUp(formData: FormData) {
     return { error: "Password must be at least 8 characters." };
   }
 
-  const { error } = await supabase.auth.signUp({
+  const redirectTo = String(formData.get("redirect") ?? "/");
+  const safeRedirect = redirectTo.startsWith("/") ? redirectTo : "/";
+
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
+      emailRedirectTo: `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(safeRedirect)}`,
     },
   });
 
@@ -33,7 +37,14 @@ export async function signUp(formData: FormData) {
     return { error: error.message };
   }
 
-  redirect("/account");
+  if (!data.session) {
+    return {
+      success: `We sent a confirmation link to ${email}. Open your email (Gmail), click the link, and you will be redirected back to Valor.`,
+      needsConfirmation: true,
+    };
+  }
+
+  redirect(safeRedirect);
 }
 
 export async function signIn(formData: FormData) {
@@ -49,10 +60,17 @@ export async function signIn(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("email not confirmed")) {
+      return {
+        error:
+          "Please confirm your email first. Check your Gmail inbox for the confirmation link, then sign in.",
+      };
+    }
     return { error: error.message };
   }
 
-  const redirectTo = String(formData.get("redirect") ?? "/account");
+  const redirectTo = String(formData.get("redirect") ?? "/");
   redirect(redirectTo);
 }
 
@@ -60,7 +78,7 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/account");
 }
 
 export async function updateProfile(data: ProfileInput) {
@@ -133,7 +151,7 @@ export async function deleteAccount() {
 
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/account");
 }
 
 export async function getProfile() {

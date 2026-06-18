@@ -160,12 +160,13 @@ export default function CartDrawer() {
               >
                 View cart
               </Link>
-              <button
-                type="button"
-                className="mt-3 w-full bg-stone-900 py-3 text-xs font-medium uppercase tracking-[0.15em] text-white transition-colors hover:bg-stone-700"
-              >
-                Checkout
-              </button>
+          <Link
+            href="/checkout"
+            onClick={closeCart}
+            className="mt-3 w-full bg-stone-900 py-3 text-center text-xs font-medium uppercase tracking-[0.15em] text-white transition-colors hover:bg-stone-700"
+          >
+            Checkout
+          </Link>
             </div>
           </>
         )}
